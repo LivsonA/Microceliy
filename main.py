@@ -84,10 +84,16 @@ class Microceliy(arcade.Window):
         if button == arcade.MOUSE_BUTTON_LEFT:
             self.mouse_x = x
             self.mouse_y = y
+            if arcade.get_pixel(x, y) == (255, 255, 255):
+                print(1)
+                branch_gif = Gif((x, y))
+                self.gif_list.append(branch_gif)
+                self.growing_gif = branch_gif
+            else:
+                new_gif = Gif((CENTER_SPORE_X, CENTER_SPORE_Y))
+                self.gif_list.append(new_gif)
+                self.growing_gif = new_gif
 
-            new_gif = Gif((CENTER_SPORE_X, CENTER_SPORE_Y))
-            self.gif_list.append(new_gif)
-            self.growing_gif = new_gif
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:

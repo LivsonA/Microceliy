@@ -5,11 +5,23 @@ WIDTH = 800
 HEIGHT = 600
 CENTER_SPORE_X = 300
 CENTER_SPORE_Y = 400
+ALL_POINTS = []
+SPORE_RADIUS = 20
+
+
+def inside_spore(x, y):
+    return (
+            (x - CENTER_SPORE_X) ** 2 +
+            (y - CENTER_SPORE_Y) ** 2
+            <= SPORE_RADIUS ** 2
+    )
 
 
 class Gif:
     def __init__(self, start):
         self.points = [start]
+        self.connect_with_other_gif = False
+        ALL_POINTS.append((self, start[0], start[1]))
 
     def grow(self, target_x, target_y, delta_time, speed=240.0):
         x, y = self.points[-1]
@@ -21,10 +33,29 @@ class Gif:
             return
 
         step = min(distance, speed * delta_time)
-        self.points.append((
-            x + dx / distance * step,
-            y + dy / distance * step
-        ))
+        nx = x + dx / distance * step
+        ny = y + dy / distance * step
+        if self.hit(nx, ny):
+            self.connect_with_other_gif = True
+        else:
+            self.points.append((
+                nx, ny
+            ))
+            ALL_POINTS.append((self, nx, ny))
+
+    def hit(self, x, y):
+        radius = 16
+        for ex, ey in self.points[:-4]:
+            if (x - ex) ** 2 + (y - ey) ** 2 <= radius:
+                return True
+        for branch, ex, ey in ALL_POINTS:
+            if branch == self:
+                continue
+            if inside_spore(ex, ey):
+                continue
+            else:
+                if (x - ex) ** 2 + (y - ey) ** 2 <= radius:
+                    return True
 
     def draw(self):
         if len(self.points) >= 2:
@@ -38,13 +69,12 @@ class Spore:
     def __init__(self):
         self.center_x = CENTER_SPORE_X
         self.center_y = CENTER_SPORE_Y
-        self.radius = 20
 
     def draw(self):
         arcade.draw_circle_filled(
             self.center_x,
             self.center_y,
-            self.radius,
+            SPORE_RADIUS,
             arcade.color.WHITE
         )
 
@@ -79,6 +109,8 @@ class Microceliy(arcade.Window):
                 delta_time,
                 self.growth_speed
             )
+            if self.growing_gif.connect_with_other_gif:
+                self.growing_gif = 0
 
     def on_mouse_press(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
@@ -93,7 +125,6 @@ class Microceliy(arcade.Window):
                 new_gif = Gif((CENTER_SPORE_X, CENTER_SPORE_Y))
                 self.gif_list.append(new_gif)
                 self.growing_gif = new_gif
-
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
